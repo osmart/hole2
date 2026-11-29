@@ -8,8 +8,8 @@ Please see the homepage http://www.holeprogram.org/ for further information.
 
 ## Supported platforms
 
-* Linux (x86_64 tested)
-* macOS (arm64 tested; Intel chips confirmed to work but not tested)
+* Linux (x86_64 and arm64 tested)
+* macOS (arm64 and Intel (x86_64) tested)
 
 ## Installation
 
