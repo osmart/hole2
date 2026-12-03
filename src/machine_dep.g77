@@ -942,3 +942,29 @@ C get rid of both temp files
      &' Will try to continue'
       GOTO 55555
       END
+      SUBROUTINE DLISTF( FSPEC, FOUT, LTIME)
+      IMPLICIT NONE
+C this s/r writes a list of files (one filename per line) to file fout.
+C If ltime is false then the files that match fspec (which can contain
+C wildcards) are listed; if ltime is true then all files in the current
+C directory are listed, with the most recently changed file first.
+C unix version: uses ls
+      CHARACTER*(*)		FSPEC, FOUT
+      LOGICAL			LTIME
+
+C end of decs ******************
+
+      IF (LTIME) THEN
+        CALL SYSTEM( 'ls -t > '//FOUT)
+      ELSE
+        CALL SYSTEM( 'ls -1 '//FSPEC(1:LEN_TRIM(FSPEC))//' > '//FOUT)
+      ENDIF
+      RETURN
+      END
+      SUBROUTINE DPWD
+      IMPLICIT NONE
+C this s/r writes the current working directory to the screen
+C unix version: uses pwd
+      CALL SYSTEM( 'pwd')
+      RETURN
+      END

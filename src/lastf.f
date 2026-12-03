@@ -40,7 +40,8 @@ C default filename
 
 C do a listing of directory by time to file:
 C (assumed to be one filename per line)
-      CALL SYSTEM('ls -t > sr_lastf_tempfile')
+C (machine dependent s/r dlistf)
+      CALL DLISTF( ' ', 'sr_lastf_tempfile', .TRUE.)
 C open the file
       CALL STREAM( ISTR)
 C if we cannot open file return

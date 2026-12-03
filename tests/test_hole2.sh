@@ -9,7 +9,6 @@ source common.sh
 REFDIR=ref
 
 function setup () {
-    download_pdb
     WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/hole2.XXXXXX")
     cd "${WORKDIR}"
     cp "${DATA}/${PDB}" .
@@ -38,7 +37,7 @@ function teardown () {
 # assert runs "$1" via word-splitting (not eval), so -I patterns that
 # contain spaces must live in a function body rather than an assert string.
 function hole_output_matches_reference () {
-    diff -U2 \
+    ${DIFF} -U2 \
          -I "rad/simple\.rad" \
          -I "HOLE release" \
          -I "3rd party build" -I "Not to be used without" \
@@ -47,7 +46,7 @@ function hole_output_matches_reference () {
 }
 
 function hole_sph_matches_reference () {
-    diff -U2 "${REFDIR}/${SPH}" "${SPH}"
+    ${DIFF} -U2 "${REFDIR}/${SPH}" "${SPH}"
 }
 
 function test_hole2 () {
@@ -64,12 +63,29 @@ function test_hole2 () {
     assert hole_sph_matches_reference
 }
 
+function test_hole2_wildcard () {
+    # COORD with a wildcard runs hole on all matching files
+    cp "${PDB}" wild_1.pdb
+    cp "${PDB}" wild_2.pdb
+    cat > hole_wildcard.inp <<EOF
+RADIUS ${PREFIX}/share/hole2/rad/simple.rad
+COORD wild_*.pdb
+ENDRAD 5.
+RASEED 1993
+EOF
+    run "${HOLE} < hole_wildcard.inp"
+    assert_success
+    assert_output_contains "'wild_1.pdb'"
+    assert_output_contains "'wild_2.pdb'"
+    assert_output_not_contains "ERROR"
+}
+
 function sph_process_sos_matches_reference () {
-    diff -U2 "${REFDIR}/solid_surface.sos" "solid_surface.sos"
+    ${DIFF} -U2 "${REFDIR}/solid_surface.sos" "solid_surface.sos"
 }
 
 function sph_process_qpt_matches_reference () {
-    diff -U2 "${REFDIR}/dotsurface.qpt" "dotsurface.qpt"
+    ${DIFF} -U2 "${REFDIR}/dotsurface.qpt" "dotsurface.qpt"
 }
 
 function test_sph_process_SOS () {
@@ -89,7 +105,7 @@ function test_sph_process_QPT () {
 }
 
 function sos_triangle_vmd_plot_matches_reference () {
-    diff -U2 "${REFDIR}/solid_surface.vmd_plot" "solid_surface.vmd_plot"
+    ${DIFF} -U2 "${REFDIR}/solid_surface.vmd_plot" "solid_surface.vmd_plot"
 }
 
 function test_sos_triangle () {
