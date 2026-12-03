@@ -1,0 +1,59 @@
+name: CI
+
+on:
+  push:
+    branches: [ master ]
+  pull_request:
+    branches: [ master ]
+
+concurrency:
+  group: "${{ github.ref }}-${{ github.head_ref }}"
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-26.04-arm, macos-latest, macos-26-intel]
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install gfortran (Ubuntu)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gfortran
+
+      - name: Install gfortran (macOS)
+        if: runner.os == 'macOS'
+        run: brew install gcc
+
+      - name: Report environment
+        run: |
+          uname -a
+          uname -m
+          gfortran --version
+
+      - name: Set up PREFIX
+        run: |
+          echo "PREFIX=$HOME/hole2" >> $GITHUB_ENV
+
+      - name: Build
+        working-directory: src
+        shell: bash
+        # build only works on a single processor (i.e., -j 1 only)
+        run: |
+          source ../source.apache
+          make PREFIX=$PREFIX
+
+      - name: Install
+        working-directory: src
+        run: make PREFIX=$PREFIX install
+
+      - name: Test
+        working-directory: tests
+        run: PREFIX=$PREFIX ./test_hole2.sh
