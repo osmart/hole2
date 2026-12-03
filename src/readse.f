@@ -122,7 +122,7 @@ C is the command  a shell command?
           CALL CHDIR( STRDUM(5:80))
           CALL VTCLEAR( NOUT)
           WRITE(NOUT,*) ' Changed directory to: '
-          CALL SYSTEM( 'pwd')  
+          CALL DPWD
 C otherwise just pass to system which starts a shell will the command
         ELSE
 	  CALL SYSTEM( STRDUM(2:80) ) 

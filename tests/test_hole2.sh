@@ -64,6 +64,23 @@ function test_hole2 () {
     assert hole_sph_matches_reference
 }
 
+function test_hole2_wildcard () {
+    # COORD with a wildcard runs hole on all matching files
+    cp "${PDB}" wild_1.pdb
+    cp "${PDB}" wild_2.pdb
+    cat > hole_wildcard.inp <<EOF
+RADIUS ${PREFIX}/share/hole2/rad/simple.rad
+COORD wild_*.pdb
+ENDRAD 5.
+RASEED 1993
+EOF
+    run "${HOLE} < hole_wildcard.inp"
+    assert_success
+    assert_output_contains "'wild_1.pdb'"
+    assert_output_contains "'wild_2.pdb'"
+    assert_output_not_contains "ERROR"
+}
+
 function sph_process_sos_matches_reference () {
     ${DIFF} -U2 "${REFDIR}/solid_surface.sos" "solid_surface.sos"
 }

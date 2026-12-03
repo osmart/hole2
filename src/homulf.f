@@ -60,11 +60,9 @@ C try to open it - if you can remove it
       CLOSE( SIN, STATUS= 'DELETE')
 
 10    CONTINUE
-C use unix system to list files agreeing with fname
-      DUMSTR = 'ls -1 '//FCOORD(1:INDEX(FCOORD,'      ')-1)//
-     &                  ' > hole_homulf_temp_file'
-
-      CALL SYSTEM( DUMSTR)
+C list files agreeing with fname (machine dependent s/r dlistf)
+      CALL DLISTF( FCOORD(1:INDEX(FCOORD,'      ')-1),
+     &             'hole_homulf_temp_file', .FALSE.)
 
 C open the file 
       CALL STREAM( SIN)

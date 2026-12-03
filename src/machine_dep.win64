@@ -657,3 +657,38 @@ C Just return without doing anything.
 
 55555 RETURN
       END
+      SUBROUTINE DLISTF( FSPEC, FOUT, LTIME)
+      IMPLICIT NONE
+C this s/r writes a list of files (one filename per line) to file fout.
+C If ltime is false then the files that match fspec (which can contain
+C wildcards) are listed; if ltime is true then all files in the current
+C directory are listed, with the most recently changed file first.
+C Windows version: uses dir and for (cmd.exe)
+      CHARACTER*(*)		FSPEC, FOUT
+      LOGICAL			LTIME
+
+C copy of fspec with any / replaced by the Windows path separator
+      CHARACTER*250		WSPEC
+      INTEGER			I
+
+C end of decs ******************
+
+      IF (LTIME) THEN
+        CALL SYSTEM( 'dir /b /o:-d > '//FOUT)
+      ELSE
+        WSPEC = FSPEC
+        DO I = 1, LEN_TRIM(WSPEC)
+          IF (WSPEC(I:I).EQ.'/') WSPEC(I:I) = CHAR(92)
+        ENDDO
+        CALL SYSTEM( '(for %f in ('//WSPEC(1:LEN_TRIM(WSPEC))//
+     &               ') do @echo %f) > '//FOUT)
+      ENDIF
+      RETURN
+      END
+      SUBROUTINE DPWD
+      IMPLICIT NONE
+C this s/r writes the current working directory to the screen
+C Windows version: uses cd (cmd.exe)
+      CALL SYSTEM( 'cd')
+      RETURN
+      END

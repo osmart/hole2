@@ -58,5 +58,4 @@ On **Windows** the programs work the same way, with a few differences:
   Get-Content hole.inp | .\hole.exe
   ```
 * `~` is not expanded in file names: use full or relative paths, e.g. `radius C:\hole2\rad\simple.rad`.
-* Wildcards in the `coord` card (e.g. `coord *.pdb`) are not supported: run `hole` once for each file.
 * Output files have Windows (CRLF) line endings.
