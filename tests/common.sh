@@ -1,25 +1,23 @@
-failed () {
-    local msg="$1" err="${2:1}"
-    echo "FAILED $msg"
-    return $err
-}
+# common variables for tests
+# usage: source common.bash
 
-passed () {
-    local msg="$1"
-    echo "PASSED $msg"
-    return 0
-}
+
+# set the environment variable PREFIX to the installation prefix
+#
+# The tests and the variables here assume that the hole files were
+# installed with `make PREFIX=$PREFIX install` and that executables
+# are found in PREFIX/bin and the radii under PREFIX/share/hole2/rad.
+#
+# (The semi-hardcoded paths will NOT work if the sources were just
+# compiled in the checked out repository; files MUST be installed
+# before running the tests.)
+
+: ${PREFIX:="/usr/local"}
+
 
 # reference files for comparison
 REFERENCE=${PWD}/reference
 DATA=${PWD}/data
-
-
-# set PREFIX to the installation prefix. The radii are
-# under PREFIX/share/hole2/rad
-# (This does not work from the compile directory.)
-
-: ${PREFIX:="/usr/local"}
 
 BIN=$PREFIX/bin
 
@@ -40,13 +38,5 @@ case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) DIFF="diff --strip-trailing-cr";;
 esac
 
-# get test file from PDB if necessary
+# test file from PDB is included https://www.rcsb.org/structure/1GRM
 PDB="1grm.pdb"
-
-function download_pdb () {
-    if ! test -e $DATA/$PDB; then
-	echo "Downloading PDB file ${PDB}..."    
-	curl https://files.rcsb.org/download/1grm.pdb.gz | gzip -dc > $DATA/$PDB \
-	    || failed "Failed to get PDB test file $PDB" 10
-    fi
-}

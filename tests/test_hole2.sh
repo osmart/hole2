@@ -9,7 +9,6 @@ source common.sh
 REFDIR=ref
 
 function setup () {
-    download_pdb
     WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/hole2.XXXXXX")
     cd "${WORKDIR}"
     cp "${DATA}/${PDB}" .
