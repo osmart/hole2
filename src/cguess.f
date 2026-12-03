@@ -241,8 +241,8 @@ C best direction?
         CVECT(2) = 0.
         CVECT(3) = 0.
         CVECT(XYZBEST) = 1.
-        IF (SHORTO.LE.1) WRITE( NOUT, '(A,I5,A)')
-     &' Best direction is found to be ', XYZBEST, ' (1=X,2=Y,3=Z)'
+        IF (SHORTO.LE.1) WRITE( NOUT, '(A,I5)')
+     &' Best direction is found to be ', XYZBEST, '(1=X,2=Y,3=Z)'
         
       ENDIF ! end of whether we should guess cpoint
 

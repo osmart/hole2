@@ -33,6 +33,13 @@ HOLE_OUTPUT=hole.out
 
 SPH=hole_out.sph
 
+# Windows executables write CRLF line endings; ignore them when
+# comparing to the reference files.
+DIFF="diff"
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) DIFF="diff --strip-trailing-cr";;
+esac
+
 # get test file from PDB if necessary
 PDB="1grm.pdb"
 

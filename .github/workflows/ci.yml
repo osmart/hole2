@@ -57,3 +57,48 @@ jobs:
       - name: Test
         working-directory: tests
         run: PREFIX=$PREFIX ./test_hole2.sh
+
+  build-and-test-windows:
+    name: windows-latest
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+
+    steps:
+      # keep LF line endings (bash test scripts and reference files)
+      - name: Disable autocrlf
+        shell: pwsh
+        run: git config --global core.autocrlf false
+
+      - uses: actions/checkout@v7
+
+      # use the MSYS2 that is preinstalled on the runner in C:\msys64
+      # (where build_windows.ps1 expects it)
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: MINGW64
+          release: false
+          install: mingw-w64-x86_64-gcc-fortran diffutils bzip2
+
+      - name: Report environment
+        run: |
+          uname -a
+          gfortran --version
+
+      - name: Build
+        working-directory: src
+        shell: pwsh
+        run: .\build_windows.ps1
+
+      - name: Install
+        run: |
+          PREFIX="$(cygpath -m "$RUNNER_TEMP")/hole2"
+          mkdir -p "$PREFIX/bin" "$PREFIX/share/hole2"
+          cp exe/*.exe "$PREFIX/bin"
+          cp -R rad "$PREFIX/share/hole2"
+          echo "PREFIX=$PREFIX" >> $GITHUB_ENV
+
+      - name: Test
+        working-directory: tests
+        run: PREFIX=$PREFIX ./test_hole2.sh
