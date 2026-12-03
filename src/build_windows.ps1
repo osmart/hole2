@@ -7,7 +7,7 @@
 $ErrorActionPreference = "Continue"
 
 # --- Configuration ---
-$env:PATH = "C:\msys64\mingw64\bin;$env:PATH"
+$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
 $FC = "gfortran"
 $CC = "gcc"
 $AR = "ar"
@@ -35,6 +35,11 @@ Copy-Item -Force "machine_dep.win64" "machine_dep.f"
 
 # --- Step 2: Generate vertim.f (version info) ---
 Write-Host "[2/6] Generating vertim.f (version info)..."
+# version info is taken from ..\source.apache (same as the Linux/macOS build)
+$info = @{}
+Get-Content "..\source.apache" | ForEach-Object {
+    if ($_ -match '^export\s+(\w+)="(.*)"') { $info[$Matches[1]] = $Matches[2] }
+}
 @"
       SUBROUTINE VERTIM( RESOUT)
       IMPLICIT NONE
@@ -45,10 +50,10 @@ C s/r which gives the date of linking written for Windows build
      &' For help on HOLE suite see'//
      &'  http://www.holeprogram.org/',
      &' ',
-     &' HOLE release 2.3.1 (Windows Build 2026) ',
+     &' HOLE release $($info.HoleVersion) ($($info.HoleDate)) ',
      &' ',
-     &' usage subject to Apache License, Version 2.0 ',
-     &' see http://www.apache.org/licenses/LICENSE-2.0 '
+     &' $($info.HoleBuildDetail) ',
+     &' $($info.HoleRestrict) '
       RETURN
       END
 "@ | Set-Content -Path "vertim.f" -Encoding ASCII

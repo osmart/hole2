@@ -77,9 +77,9 @@ jobs:
       # (where build_windows.ps1 expects it)
       - uses: msys2/setup-msys2@v2
         with:
-          msystem: MINGW64
+          msystem: UCRT64
           release: false
-          install: mingw-w64-x86_64-gcc-fortran diffutils bzip2
+          install: mingw-w64-ucrt-x86_64-gcc-fortran diffutils bzip2
 
       - name: Report environment
         run: |

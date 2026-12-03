@@ -10,12 +10,13 @@ Please see the homepage http://www.holeprogram.org/ for further information.
 
 * Linux (x86_64 and arm64 tested)
 * macOS (arm64 and Intel (x86_64) tested)
+* Windows (x86_64 tested)
 
 ## Installation
 
 ### From source
 
-**Source code** is available at https://github.com/osmart/hole2/ . Compiling requires a working FORTRAN compiler and is fully supported on **Linux** and **macOS**. See [INSTALL.md](INSTALL.md) for installation instructions.
+**Source code** is available at https://github.com/osmart/hole2/ . Compiling requires a working FORTRAN compiler and is fully supported on **Linux** and **macOS**; on **Windows** `hole2` can be compiled with `gfortran` from MSYS2. See [INSTALL.md](INSTALL.md) for installation instructions.
 
 
 ### conda-forge packages
@@ -27,4 +28,35 @@ Please see the homepage http://www.holeprogram.org/ for further information.
 * For **macOS** with *Intel chips* (x86_64)  an _experimental_ conda-forge [hole2 package](https://anaconda.org/conda-forge/hole2) is also available. 
 
   The newer **ARM64 (e.g., M1/M2) chips are currently not supported** as a conda-forge package, see issue [#3](https://github.com/osmart/hole2/issues/3), but you can compile `hole2` from source yourself.
-* For **Windows** no packages are available and you need to compile `hole2` yourself. Although this has never been officially supported, users have been successful compiling with MinGW-w64, see issue [#16](https://github.com/osmart/hole2/issues/16).
+* For **Windows** no packages are available and you need to compile `hole2` yourself, see [Compiling on Windows](INSTALL.md#compiling-on-windows) in INSTALL.md.
+
+## Usage
+
+`hole` reads its control file from standard input and writes its results to standard output:
+
+```bash
+hole < hole.inp > hole.out
+```
+
+A minimal control file `hole.inp` looks like
+
+```
+coord  myprotein.pdb
+radius ~/hole2/rad/simple.rad
+sphpdb hole_out.sph
+endrad 5.
+```
+
+See the [HOLE documentation](http://www.holeprogram.org/doc/index.html) for all options and the other programs.
+
+### Windows
+
+On **Windows** the programs work the same way, with a few differences:
+
+* The executables end in `.exe`. In `cmd` run `hole.exe < hole.inp > hole.out`; in PowerShell use
+  ```powershell
+  Get-Content hole.inp | .\hole.exe
+  ```
+* `~` is not expanded in file names: use full or relative paths, e.g. `radius C:\hole2\rad\simple.rad`.
+* Wildcards in the `coord` card (e.g. `coord *.pdb`) are not supported: run `hole` once for each file.
+* Output files have Windows (CRLF) line endings.

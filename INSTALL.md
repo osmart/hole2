@@ -79,3 +79,28 @@ For the **2D mapping programs** (`make_post_map`, `bln2gnu`,
 
 (Note that in all cases you need the `FC` variable for a custom FORTRAN 
 compiler as explained above.)
+
+
+Compiling on Windows
+--------------------
+
+On Windows, HOLE can be compiled with `gfortran` from
+[MSYS2](https://www.msys2.org/). Install MSYS2, open an MSYS2 terminal
+and install the compiler with
+
+    pacman -S mingw-w64-ucrt-x86_64-gcc-fortran
+
+Then open a PowerShell window and run the build script in the `src`
+directory
+
+    cd src
+    Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+    .\build_windows.ps1
+
+(The script expects MSYS2 in its default location `C:\msys64`.)
+
+All executables (`hole.exe`, `sph_process.exe`, ...) are put in the
+`exe` directory at the root of the distribution. There is no separate
+installation step: the executables do not need MSYS2 to run, so you can
+use them directly from `exe` or copy them to any other directory. The
+radius files are in the `rad` directory.
