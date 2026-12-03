@@ -26,5 +26,5 @@ Please see the homepage http://www.holeprogram.org/ for further information.
   ```
 * For **macOS** with *Intel chips* (x86_64)  an _experimental_ conda-forge [hole2 package](https://anaconda.org/conda-forge/hole2) is also available. 
 
-  The newer **ARM64 (M1/M2) chips are currently not supported** as a conda-forge package, see issue [#3](https://github.com/osmart/hole2/issues/3), but you can compile `hole2` from source yourself.
+  The newer **ARM64 (e.g., M1/M2) chips are currently not supported** as a conda-forge package, see issue [#3](https://github.com/osmart/hole2/issues/3), but you can compile `hole2` from source yourself.
 * For **Windows** no packages are available and you need to compile `hole2` yourself. Although this has never been officially supported, users have been successful compiling with MinGW-w64, see issue [#16](https://github.com/osmart/hole2/issues/16).
