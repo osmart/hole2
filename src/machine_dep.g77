@@ -28,7 +28,7 @@ C 2:  IBM RS6000, sg's (these machines need to have the input
 C			(stream rewound after EOF entered)
 C N.B. numbers gt zero for EOF = ctrl_D le zero for ctrl_Z
       INTEGER			IDUM
-      IMACH = 2 
+      IMACH = 1 
       RETURN
       END
 C

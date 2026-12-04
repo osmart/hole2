@@ -24,7 +24,7 @@ BIN=$PREFIX/bin
 HOLE=$BIN/hole
 SPH_PROCESS=$BIN/sph_process
 SOS_TRIANGLE=$BIN/sos_triangle
-
+QPT_CONV=$BIN/qpt_conv
 
 HOLE_INPUT=hole.inp
 HOLE_OUTPUT=hole.out

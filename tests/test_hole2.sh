@@ -10,19 +10,13 @@ REFDIR=ref
 
 function setup () {
     WORKDIR=$(mktemp -d "${TMPDIR:-/tmp}/hole2.XXXXXX")
+    echo "Setting up work directory ${WORKDIR}"
     cd "${WORKDIR}"
+    echo "Copying PDB input file ${PDB}"
     cp "${DATA}/${PDB}" .
-    echo "Creating hole input file ${HOLE_INPUT}"
-    cat > "${HOLE_INPUT}" <<EOF
-RADIUS ${PREFIX}/share/hole2/rad/simple.rad
-COORD ${PDB}
-SPHPDB ${SPH}
-ENDRAD 5.
-RASEED 1993
-EOF
-
+    echo "Copying uncompressed reference files to ${REFDIR}"
     mkdir -p "${REFDIR}"
-    for f in "${HOLE_OUTPUT}" "${SPH}" solid_surface.sos solid_surface.vmd_plot; do
+    for f in "${HOLE_OUTPUT}" "${SPH}" solid_surface.sos solid_surface.vmd_plot dotsurface.vmd_plot; do
         bunzip2 -c "${REFERENCE}/${f}.bz2" > "${REFDIR}/${f}"
     done
     cp "${REFERENCE}/dotsurface.qpt" "${REFDIR}/dotsurface.qpt"
@@ -50,6 +44,15 @@ function hole_sph_matches_reference () {
 }
 
 function test_hole2 () {
+    # setup for hole run  
+    echo "Creating hole input file ${HOLE_INPUT}"
+    cat > "${HOLE_INPUT}" <<EOF
+RADIUS ${PREFIX}/share/hole2/rad/simple.rad
+COORD ${PDB}
+SPHPDB ${SPH}
+ENDRAD 5.
+RASEED 1993
+EOF
     # Capture stdout/stderr via run (no shell redirects in the command string
     # so $output / $error are populated for asserts).
     run "${HOLE} < ${HOLE_INPUT}"
@@ -118,5 +121,20 @@ function test_sos_triangle () {
     assert_file_exists "solid_surface.vmd_plot"
     assert sos_triangle_vmd_plot_matches_reference
 }
+
+function qpt_conv_output_vmd_matches_reference () {
+    ${DIFF} -U2 "${REFDIR}/dotsurface.vmd_plot" "dotsurface.vmd_plot"
+}
+
+function test_qpt_conv_output_VMD () {
+    run "printf \"D\n${REFDIR}/dotsurface.qpt\ndotsurface.vmd_plot\n1\n\" | ${QPT_CONV}" 
+    # qpt_conv writes info to stderr; skip assert_no_error.
+    assert_terminated_normally
+    assert_exit_success
+    assert_has_output
+    assert_file_exists "dotsurface.vmd_plot"
+    assert qpt_conv_output_vmd_matches_reference
+}
+
 
 testrunner
