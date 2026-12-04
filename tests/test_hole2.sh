@@ -63,6 +63,12 @@ function test_hole2 () {
     assert hole_sph_matches_reference
 }
 
+function test_version_header () {
+    # hole prints the header and exits when there is no input
+    run "${HOLE} < /dev/null"
+    assert_output_contains "HOLE release ${EXPECTED_HOLE_VERSION} (${EXPECTED_HOLE_DATE})"
+}
+
 function test_hole2_wildcard () {
     # COORD with a wildcard runs hole on all matching files
     cp "${PDB}" wild_1.pdb
