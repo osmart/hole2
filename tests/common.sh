@@ -40,3 +40,8 @@ esac
 
 # test file from PDB is included https://www.rcsb.org/structure/1GRM
 PDB="1grm.pdb"
+
+# version information that the build writes into the program header
+VERSION_FILE=${PWD}/../source.apache
+EXPECTED_HOLE_VERSION=$(sed -n 's/^export HoleVersion="\(.*\)"/\1/p' "${VERSION_FILE}")
+EXPECTED_HOLE_DATE=$(sed -n 's/^export HoleDate="\(.*\)"/\1/p' "${VERSION_FILE}")

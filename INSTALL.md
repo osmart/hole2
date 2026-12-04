@@ -1,42 +1,45 @@
-Installation of the open source version of HOLE
-===============================================
+# Installation of the open source version of HOLE
 
-Pre-built binaries are available for some operating systems from
-http://www.holeprogram.org/; if you want to build from source then
-follow the instructions below.
+To build the HOLE programs from source, follow the instructions
+below. All platforms use the `gfortran` compiler. The following
+platforms are tested in CI:
+
+- Linux (x86_64, aarch64/arm64), see [Compiling from source on Linux or macOS](#compiling-from-source-on-linux-or-macos)
+- macOS (x86_64, arm64), see [Compiling from source on Linux or macOS](#compiling-from-source-on-linux-or-macos)
+- Windows (x86_64), see [Compiling from source on Windows](#compiling-from-source-on-windows)
+
+Pre-built conda-forge packages are available for some platforms;
+see [README.md](README.md#conda-forge-packages).
 
 
-Compiling from source
----------------------
+## Compiling from source on Linux or macOS
 
 If your Fortran compiler is `gfortran` then all the defaults should
 work for you and you can say
 
      cd src
-     source ../source.apache
-     make
+     make -j 4
+
+(where `-j 4` will run on four cores -- adjust as necessary).
 
 
 If you have another Fortran compiler then you need to *always set the
 `FC` variable when you invoke `make`*. In the example below I use
-`FC=gfortran-mp-6` to show how to set it. 
+`FC=gfortran-mp-15` to show how to set it. 
 
     cd src
-    source ../source.apache
-    make FC=gfortran-mp-6
+    make -j 4 FC=gfortran-mp-15
 	
-
-(Note: By sourcing `source.apache` the version of the binaries will
-be set to whatever is in `source.apache`'s `HoleVersion` variable. If
-you modify the sources then you should consider *not* setting these
-environment variables.)
 
 By default, `hole` and other binaries are put in the `exe` directory
 at the root of the distribution.
 
+The build only runs the compiler and standard tools (`sed`, `ar`) and
+never executes any of the compiled programs, so it also works when
+cross-compiling (e.g., in conda-forge builds).
 
-Installation of standard executables
-------------------------------------
+
+### Installation of standard executables
 
 If you want to install the **standard HOLE executables** (`hole`,
 `sph_process`, `sos_triangle`, `qpt_conv`) and data files in a
@@ -59,8 +62,7 @@ If you used a custom FORTRAN compiler, specify it again
     make PREFIX=$HOME/hole2 FC=gfortran-mp-6 install 
 
 
-Installation of other executables
----------------------------------
+### Installation of other executables
 
 The hole distribution contains other executables that can be installed
 separately:
@@ -75,14 +77,20 @@ For the **2D mapping programs** (`make_post_map`, `bln2gnu`,
 `make_post2gnu`, `capost2gnu`, `grd2gnu`):
 
     cd src
-    make PREFIX=$HOME/hole2 install-2map
+    make PREFIX=$HOME/hole2 install-2dmap
 
 (Note that in all cases you need the `FC` variable for a custom FORTRAN 
 compiler as explained above.)
+### Cleaning up
+
+After installation, or to start again from a clean source tree,
+you can remove intermediate files with
+
+    cd src
+    make clean
 
 
-Compiling on Windows
---------------------
+## Compiling from source on Windows
 
 On Windows, HOLE can be compiled with `gfortran` from
 [MSYS2](https://www.msys2.org/). Install MSYS2, open an MSYS2 terminal
@@ -104,3 +112,61 @@ All executables (`hole.exe`, `sph_process.exe`, ...) are put in the
 installation step: the executables do not need MSYS2 to run, so you can
 use them directly from `exe` or copy them to any other directory. The
 radius files are in the `rad` directory.
+
+
+## Version information
+
+All programs print a header with the HOLE release, its date and the
+license, for example
+
+     HOLE release 2.3.1 (01 February 2023)
+
+     usage subject to Apache License, Version 2.0
+     see http://www.apache.org/licenses/LICENSE-2.0
+
+These values are taken from the `HoleVersion`, `HoleDate`,
+`HoleBuildDetail` and `HoleRestrict` variables in
+[`source.apache`](source.apache) when the file `src/vertim.f` is
+generated from the template `src/vertim.f.in` during the build. You
+do not need to do anything for a normal build.
+
+If you modify the sources then you should consider changing
+`HoleVersion` or `HoleBuildDetail` so that your binaries can be told
+apart from the official release. Any of the four values can be
+overridden without editing `source.apache`, as described below. (The
+values must be short enough for the generated lines of `vertim.f` to
+fit into 72 columns.)
+
+
+### Linux and macOS
+
+Set a `make` variable of the same name, for example
+
+    cd src
+    make HoleBuildDetail="modified version, based on HOLE 2.3.1"
+
+or set an environment variable of the same name
+
+    cd src
+    export HoleBuildDetail="modified version, based on HOLE 2.3.1"
+    make
+
+`src/vertim.f` is checked on every `make`, so a changed value is
+picked up without `make clean`, and only `vertim.f` is recompiled. Use
+the same values again when running `make install` (otherwise the
+binaries are rebuilt with the defaults from `source.apache`).
+
+
+### Windows
+
+`build_windows.ps1` reads the same variables from `source.apache`.
+To override a value, set an environment variable of the same name in
+the PowerShell window before running the script, for example
+
+    cd src
+    $env:HoleBuildDetail = "modified version, based on HOLE 2.3.1"
+    .\build_windows.ps1
+
+The variable stays set for the rest of the PowerShell session; remove
+it with `Remove-Item Env:HoleBuildDetail` to go back to the value in
+`source.apache`.

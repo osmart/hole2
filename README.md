@@ -8,11 +8,17 @@ Please see the homepage http://www.holeprogram.org/ for further information.
 
 ## Supported platforms
 
-* Linux (x86_64 and arm64 tested)
+* Linux (x86_64 and aarch64/arm64 tested)
 * macOS (arm64 and Intel (x86_64) tested)
 * Windows (x86_64 tested)
 
 ## Installation
+
+The hole suite of programs can be compiled on all supported platforms from source with a working *gfortran* compiler.
+*conda-forge* packages are available for some platforms.
+
+Pre-built binaries of (very) old versions of hole can be found at http://www.holeprogram.org/.
+
 
 ### From source
 
