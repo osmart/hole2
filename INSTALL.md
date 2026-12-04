@@ -97,10 +97,21 @@ directory
     Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
     .\build_windows.ps1
 
-(The script expects MSYS2 in its default location `C:\msys64`.)
+(The script expects MSYS2 in its default location `C:\msys64`. If you
+use a different compiler, set the `FC` and `CC` environment variables
+before you run the script.)
 
 All executables (`hole.exe`, `sph_process.exe`, ...) are put in the
-`exe` directory at the root of the distribution. There is no separate
-installation step: the executables do not need MSYS2 to run, so you can
-use them directly from `exe` or copy them to any other directory. The
-radius files are in the `rad` directory.
+`exe` directory at the root of the distribution. The executables do
+not need MSYS2 to run, so you can use them directly from `exe` or copy
+them to any other directory. The radius files are in the `rad`
+directory.
+
+If you want to install the executables and the radius files in a
+*different location* then use the `-Prefix` option. For example, to
+install in `C:\hole2` run
+
+    .\build_windows.ps1 -Prefix C:\hole2
+
+(Executables will be in `C:\hole2\bin` and data in
+`C:\hole2\share\hole2`.)
