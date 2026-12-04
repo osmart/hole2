@@ -59,7 +59,7 @@ in the official docs.
 If you used a custom FORTRAN compiler, specify it again
 
     cd src
-    make PREFIX=$HOME/hole2 FC=gfortran-mp-6 install 
+    make PREFIX=$HOME/hole2 FC=gfortran-mp-15 install 
 
 
 ### Installation of other executables
@@ -119,10 +119,11 @@ radius files are in the `rad` directory.
 All programs print a header with the HOLE release, its date and the
 license, for example
 
-     HOLE release 2.3.1 (01 February 2023)
-
+     HOLE release 2.3.2 (03 December 2026)
+     
      usage subject to Apache License, Version 2.0
      see http://www.apache.org/licenses/LICENSE-2.0
+
 
 These values are taken from the `HoleVersion`, `HoleDate`,
 `HoleBuildDetail` and `HoleRestrict` variables in
@@ -143,18 +144,24 @@ fit into 72 columns.)
 Set a `make` variable of the same name, for example
 
     cd src
-    make HoleBuildDetail="modified version, based on HOLE 2.3.1"
+    make HoleBuildDetail="modified version, based on HOLE 2.3.2"
 
 or set an environment variable of the same name
 
     cd src
-    export HoleBuildDetail="modified version, based on HOLE 2.3.1"
+    export HoleBuildDetail="modified version, based on HOLE 2.3.2"
     make
 
 `src/vertim.f` is checked on every `make`, so a changed value is
-picked up without `make clean`, and only `vertim.f` is recompiled. Use
-the same values again when running `make install` (otherwise the
-binaries are rebuilt with the defaults from `source.apache`).
+picked up without `make clean`, and only `vertim.f` is recompiled.
+
+**Note**: If you set the variables as make variables then you **must
+use the same values again** when running `make install`, e.g.,
+
+    make HoleBuildDetail="modified version, based on HOLE 2.3.2" install
+
+otherwise the binaries are rebuilt with the defaults from
+`source.apache`.
 
 
 ### Windows
@@ -164,7 +171,7 @@ To override a value, set an environment variable of the same name in
 the PowerShell window before running the script, for example
 
     cd src
-    $env:HoleBuildDetail = "modified version, based on HOLE 2.3.1"
+    $env:HoleBuildDetail = "modified version, based on HOLE 2.3.2"
     .\build_windows.ps1
 
 The variable stays set for the rest of the PowerShell session; remove
