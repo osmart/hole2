@@ -6,7 +6,7 @@ platforms are tested in CI:
 
 - Linux (x86_64, aarch64/arm64), see [Compiling from source on Linux or macOS](#compiling-from-source-on-linux-or-macos)
 - macOS (x86_64, arm64), see [Compiling from source on Linux or macOS](#compiling-from-source-on-linux-or-macos)
-- Windows (x86_64), see [Compiling on Windows](#compiling-on-windows)
+- Windows (x86_64), see [Compiling from source on Windows](#compiling-from-source-on-windows)
 
 Pre-built conda-forge packages are available for some platforms;
 see [README.md](README.md#conda-forge-packages).
@@ -81,6 +81,13 @@ For the **2D mapping programs** (`make_post_map`, `bln2gnu`,
 
 (Note that in all cases you need the `FC` variable for a custom FORTRAN 
 compiler as explained above.)
+### Cleaning up
+
+After installation, or to start again from a clean source tree,
+you can remove intermediate files with
+
+    cd src
+    make clean
 
 
 ## Compiling from source on Windows
