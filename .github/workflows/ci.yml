@@ -5,6 +5,7 @@ on:
     branches: [ master ]
   pull_request:
     branches: [ master ]
+  workflow_dispatch:
 
 concurrency:
   group: "${{ github.ref }}-${{ github.head_ref }}"
@@ -45,10 +46,7 @@ jobs:
       - name: Build
         working-directory: src
         shell: bash
-        # build only works on a single processor (i.e., -j 1 only)
-        run: |
-          source ../source.apache
-          make PREFIX=$PREFIX
+        run: make -j"$(getconf _NPROCESSORS_ONLN)" PREFIX=$PREFIX
 
       - name: Install
         working-directory: src

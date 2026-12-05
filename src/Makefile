@@ -18,7 +18,6 @@ DATA_DIR:= $(PREFIX)/share/hole2#
 #     OPTFLAGS = -O -c -w -mp1 -r8 
 #
 FC := gfortran
-# FC is used by makver.exe
 CC := gcc
 FFLAGS += -fd-lines-as-comments -fbackslash -std=legacy -static-libgfortran
 CFLAGS += -static-libgfortran
@@ -27,10 +26,16 @@ LIB_NAME := hole.a
 AR := ar
 RANLIB := ranlib
 
-export FC
-export FFLAGS
-export LFLAGS
-export AR
+# Version information printed by all programs (s/r VERTIM in vertim.f,
+# generated from vertim.f.in). Values are taken from $(VERSION_FILE)
+# unless set in the environment or on the make command line.
+VERSION_FILE := ../source.apache
+hole_meta = $(shell sed -n 's/^export $(1)="\(.*\)"/\1/p' $(VERSION_FILE))
+HoleVersion     ?= $(call hole_meta,HoleVersion)
+HoleDate        ?= $(call hole_meta,HoleDate)
+HoleBuildDetail ?= $(call hole_meta,HoleBuildDetail)
+HoleRestrict    ?= $(call hole_meta,HoleRestrict)
+
 #L_ARCH   = $(ARCH)
 #LIB_NAME = d-$(L_ARCH).a
 #FFLAGS = $(OPTFLAGS)
@@ -124,7 +129,7 @@ whatu.o \
 wmolqp.o \
 wpdbsp.o 
 
-# vertim.f is generated during compilation (see makver.exe below)
+# vertim.f is generated from vertim.f.in (see below)
 FILES += vertim.o
 
 PROGRAMS       :=  hole sph_process sos_triangle qpt_conv
@@ -145,11 +150,10 @@ EXE_2DMAP_PROGRAMS:= $(addprefix $(2DMAP_D)/,$(2DMAP_PROGRAMS))
 # data file (for DATA_DIR)
 DATA := ../rad
 
-.phony: all exe src clean dist-clean
+.PHONY: all exe src clean dist-clean FORCE
 
 all: 	exe \
 	src \
-	makver.exe \
 	$(EXE_PROGRAMS) \
 	$(EXE_OPT_PROGRAMS) \
 	$(EXE_2DMAP_PROGRAMS)
@@ -159,7 +163,7 @@ exe: $(EXE_D) $(2DMAP_D)
 $(EXE_D):
 	mkdir $@
 
-$(2DMAP_D):
+$(2DMAP_D): | $(EXE_D)
 	mkdir $@
 
 src: $(LIB_NAME)
@@ -170,13 +174,11 @@ $(LIB_NAME): $(FILES)
 
 .f.o:
 	$(FC) $(FFLAGS) -c $*.f
-	$(AR) -rcv $(LIB_NAME) $*.o
 
 clean:
 	- rm -f *.o
 	- rm -f *.a
-	- rm machine_dep.f vertim.f makver.temp_file
-	- rm -f makver.exe
+	- rm -f machine_dep.f vertim.f vertim.f.tmp
 
 dist-clean: clean
 	- rm -f                   \
@@ -196,70 +198,60 @@ dist-clean: clean
 machine_dep.f:
 	ln -s $(MACHINE_DEP) machine_dep.f
 
-makver.exe: makver.f
-	$(FC) $(FFLAGS) $(LFLAGS) makver.f -o makver.exe
+# vertim.f is regenerated on every make (so that changed Hole* variables
+# take effect) but only replaced when its content changes.
+vertim.f: vertim.f.in $(VERSION_FILE) FORCE
+	sed -e 's|@HoleVersion@|$(HoleVersion)|' \
+	    -e 's|@HoleDate@|$(HoleDate)|' \
+	    -e 's|@HoleBuildDetail@|$(HoleBuildDetail)|' \
+	    -e 's|@HoleRestrict@|$(HoleRestrict)|' \
+	    vertim.f.in > $@.tmp
+	@if cmp -s $@.tmp $@; then rm -f $@.tmp; \
+	 else mv -f $@.tmp $@; echo "Generated '$@'"; fi
 
-# makver.exe uses environment variable FC to set Fortran compiler
-# (note: 256 character limit to the path length of FC)
-# makver uses environment variables FC, AR, FFLAGS, LFLAGS
-RUN_MAKVER := ./makver.exe
-
-vertim.f: makver.exe
-	$(RUN_MAKVER)
-	@echo "$<: Generated '$@'"
-
-# vertim.o is generated together with vertim.f
-vertim.o: vertim.f
+FORCE:
 
 
-../exe/labqpt: $(FILES)
-	$(RUN_MAKVER)
+../exe/labqpt: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) labqpt.o $(LIB_NAME) -o $@
 
-../exe/hole: $(FILES)
-	$(RUN_MAKVER)
+../exe/hole: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) hole.o $(LIB_NAME) -o $@
 
-../exe/qpt_conv:  $(FILES)
-	$(RUN_MAKVER)
+../exe/qpt_conv: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) qpt_conv.o $(LIB_NAME) -o $@
 
-../exe/qplot: $(FILES)
-	$(RUN_MAKVER)
+../exe/qplot: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) qplot.o $(LIB_NAME) -o $@
 
-../exe/sph_process: $(FILES)
-	$(RUN_MAKVER)
+../exe/sph_process: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) sph_process.o $(LIB_NAME) -o $@
 
-../exe/vdwdot: $(FILES)
-	$(RUN_MAKVER)
+../exe/vdwdot: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) vdwdot.o $(LIB_NAME) -o $@
 
-../exe/vmd_triangles_to_lines: $(FILES)
-	$(RUN_MAKVER)
+../exe/vmd_triangles_to_lines: $(LIB_NAME) | $(EXE_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) vmd_triangles_to_lines.o $(LIB_NAME) -o $@
 
-../exe/sos_triangle: sos_triangle.c
+../exe/sos_triangle: sos_triangle.c | $(EXE_D)
 	$(CC) $(CFLAGS) sos_triangle.c -O2 -o  $@ -lm 
 
-../exe/2dmap/make_post_map: $(FILES)
-	$(RUN_MAKVER)
+../exe/2dmap/make_post_map: $(LIB_NAME) | $(2DMAP_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) make_pmap.o $(LIB_NAME) -o $@
 
-../exe/2dmap/bln2gnu: $(FILES) 2dmap_with_gnuplot/bln2gnu.f
+../exe/2dmap/bln2gnu: $(LIB_NAME) 2dmap_with_gnuplot/bln2gnu.f | $(2DMAP_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) 2dmap_with_gnuplot/bln2gnu.f $(LIB_NAME) -o $@
 
-../exe/2dmap/make_post2gnu: $(FILES) 2dmap_with_gnuplot/make_post2gnu.f
+../exe/2dmap/make_post2gnu: $(LIB_NAME) 2dmap_with_gnuplot/make_post2gnu.f | $(2DMAP_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) 2dmap_with_gnuplot/make_post2gnu.f $(LIB_NAME) -o $@
 
-../exe/2dmap/capost2gnu: $(FILES) 2dmap_with_gnuplot/capost2gnu.f
+../exe/2dmap/capost2gnu: $(LIB_NAME) 2dmap_with_gnuplot/capost2gnu.f | $(2DMAP_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) 2dmap_with_gnuplot/capost2gnu.f $(LIB_NAME) -o $@
 
-../exe/2dmap/grd2gnu: $(FILES) 2dmap_with_gnuplot/grd2gnu.f
+../exe/2dmap/grd2gnu: $(LIB_NAME) 2dmap_with_gnuplot/grd2gnu.f | $(2DMAP_D)
 	$(FC)  $(FFLAGS) $(LFLAGS) 2dmap_with_gnuplot/grd2gnu.f $(LIB_NAME) -o $@
 
-.phony: install install-data install-opt install-2dmap install-all
+.PHONY: install install-data install-opt install-2dmap install-all
 
 install-all: install install-data install-opt install-2dmap
 

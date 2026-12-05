@@ -20,9 +20,9 @@ C 1:  Convex, hp's
 C 2:  IBM RS6000, sg's (these machines need to have the input
 C			(stream rewound after EOF entered)
 C N.B. numbers gt zero for EOF = ctrl_D le zero for ctrl_Z
-C Windows: use 2 for compatibility (gfortran handles rewind fine)
+C Windows: use 1 (just as Linux/macOS gfortran)
       INTEGER			IDUM
-      IMACH = 2 
+      IMACH = 1 
       RETURN
       END
 C

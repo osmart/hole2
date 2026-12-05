@@ -53,28 +53,19 @@ Copy-Item -Force "machine_dep.win64" "machine_dep.f"
 
 # --- Step 2: Generate vertim.f (version info) ---
 Write-Host "[2/6] Generating vertim.f (version info)..."
-# version info is taken from ..\source.apache (same as the Linux/macOS build)
+# version info is taken from ..\source.apache unless set in the
+# environment (same as the Linux/macOS build)
 $info = @{}
 Get-Content "..\source.apache" | ForEach-Object {
     if ($_ -match '^export\s+(\w+)="(.*)"') { $info[$Matches[1]] = $Matches[2] }
 }
-@"
-      SUBROUTINE VERTIM( RESOUT)
-      IMPLICIT NONE
-C s/r which gives the date of linking written for Windows build
-      INTEGER RESOUT
-      WRITE(RESOUT, '(A)') 
-     &' ',
-     &' For help on HOLE suite see'//
-     &'  http://www.holeprogram.org/',
-     &' ',
-     &' HOLE release $($info.HoleVersion) ($($info.HoleDate)) ',
-     &' ',
-     &' $($info.HoleBuildDetail) ',
-     &' $($info.HoleRestrict) '
-      RETURN
-      END
-"@ | Set-Content -Path "vertim.f" -Encoding ASCII
+$vertim = Get-Content -Raw "vertim.f.in"
+foreach ($name in @("HoleVersion", "HoleDate", "HoleBuildDetail", "HoleRestrict")) {
+    $value = [Environment]::GetEnvironmentVariable($name)
+    if (-not $value) { $value = $info[$name] }
+    $vertim = $vertim.Replace("@$name@", $value)
+}
+Set-Content -Path "vertim.f" -Value $vertim -Encoding ASCII -NoNewline
 
 # --- Step 3: Compile all Fortran source files ---
 Write-Host "[3/6] Compiling Fortran sources..."

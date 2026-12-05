@@ -8,11 +8,17 @@ Please see the homepage http://www.holeprogram.org/ for further information.
 
 ## Supported platforms
 
-* Linux (x86_64 and arm64 tested)
+* Linux (x86_64 and aarch64/arm64 tested)
 * macOS (arm64 and Intel (x86_64) tested)
 * Windows (x86_64 tested)
 
 ## Installation
+
+The hole suite of programs can be compiled on all supported platforms from source with a working *gfortran* compiler.
+*conda-forge* packages are available for some platforms.
+
+Pre-built binaries of (very) old versions of hole can be found at http://www.holeprogram.org/.
+
 
 ### From source
 
@@ -27,8 +33,9 @@ Please see the homepage http://www.holeprogram.org/ for further information.
   ```
 * For **macOS** with *Intel chips* (x86_64)  an _experimental_ conda-forge [hole2 package](https://anaconda.org/conda-forge/hole2) is also available. 
 
-  The newer **ARM64 (e.g., M1/M2) chips are currently not supported** as a conda-forge package, see issue [#3](https://github.com/osmart/hole2/issues/3), but you can compile `hole2` from source yourself.
-* For **Windows** no packages are available and you need to compile `hole2` yourself, see [Compiling on Windows](INSTALL.md#compiling-on-windows) in INSTALL.md.
+  We currently do not have conda-forge packages for the newer **ARM64 (e.g., M1/M2) chips**, see issue [#27](https://github.com/osmart/hole2/issues/27), but you can compile `hole2` from source yourself as described under [Compiling from source on Linux or macOS](INSTALL.md#compiling-from-source-on-linux-or-macos) in [INSTALL.md](INSTALL.md).
+* For **Windows**, currently no packages are available (see issue [#28](https://github.com/osmart/hole2/issues/28)) and you need to compile `hole2` yourself, see [Compiling on Windows](INSTALL.md#compiling-from-source-on-windows) in [INSTALL.md](INSTALL.md).
+
 
 ## Usage
 

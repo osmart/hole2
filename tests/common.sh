@@ -24,7 +24,7 @@ BIN=$PREFIX/bin
 HOLE=$BIN/hole
 SPH_PROCESS=$BIN/sph_process
 SOS_TRIANGLE=$BIN/sos_triangle
-
+QPT_CONV=$BIN/qpt_conv
 
 HOLE_INPUT=hole.inp
 HOLE_OUTPUT=hole.out
@@ -40,3 +40,8 @@ esac
 
 # test file from PDB is included https://www.rcsb.org/structure/1GRM
 PDB="1grm.pdb"
+
+# version information that the build writes into the program header
+VERSION_FILE=${PWD}/../source.apache
+EXPECTED_HOLE_VERSION=$(sed -n 's/^export HoleVersion="\(.*\)"/\1/p' "${VERSION_FILE}")
+EXPECTED_HOLE_DATE=$(sed -n 's/^export HoleDate="\(.*\)"/\1/p' "${VERSION_FILE}")
