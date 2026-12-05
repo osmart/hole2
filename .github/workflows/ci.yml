@@ -84,18 +84,14 @@ jobs:
           uname -a
           gfortran --version
 
-      - name: Build
+      - name: Build and install
         working-directory: src
         shell: pwsh
-        run: .\build_windows.ps1
+        run: .\build_windows.ps1 -Prefix "$env:RUNNER_TEMP\hole2"
 
-      - name: Install
+      - name: Set up PREFIX
         run: |
-          PREFIX="$(cygpath -m "$RUNNER_TEMP")/hole2"
-          mkdir -p "$PREFIX/bin" "$PREFIX/share/hole2"
-          cp exe/*.exe "$PREFIX/bin"
-          cp -R rad "$PREFIX/share/hole2"
-          echo "PREFIX=$PREFIX" >> $GITHUB_ENV
+          echo "PREFIX=$(cygpath -m "$RUNNER_TEMP")/hole2" >> $GITHUB_ENV
 
       - name: Test
         working-directory: tests

@@ -2,21 +2,39 @@
 #  HOLE2 Windows Build Script (PowerShell + MinGW-w64)
 #  Compiles HOLE2 using gfortran/gcc from MinGW-w64
 #  Run from the src directory
+#
+#  .\build_windows.ps1                  build, executables in ..\exe
+#  .\build_windows.ps1 -Prefix C:\hole2  build and install in C:\hole2
+#
+#  The environment variables FC, CC, AR and RANLIB are used for the
+#  compiler tools if they are set; otherwise gfortran/gcc from MSYS2
+#  (UCRT64) in C:\msys64 are used.
 # =====================================================
+
+param([string]$Prefix = "")
 
 $ErrorActionPreference = "Continue"
 
 # --- Configuration ---
-$env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
-$FC = "gfortran"
-$CC = "gcc"
-$AR = "ar"
-$RANLIB = "ranlib"
+if (-not $env:FC -and (Test-Path "C:\msys64\ucrt64\bin")) {
+    $env:PATH = "C:\msys64\ucrt64\bin;$env:PATH"
+}
+$FC = if ($env:FC) { $env:FC } else { "gfortran" }
+$CC = if ($env:CC) { $env:CC } else { "gcc" }
+$AR = if ($env:AR) { $env:AR } else { "ar" }
+$RANLIB = if ($env:RANLIB) { $env:RANLIB } else { "ranlib" }
 $FFLAGS = @("-fd-lines-as-comments", "-fbackslash", "-std=legacy", "-static-libgfortran", "-O2")
 $CFLAGS = @("-O2")
 $LFLAGS = @("-static")
 $EXE_DIR = "..\exe"
 $LIB_NAME = "hole.a"
+
+foreach ($tool in @($FC, $CC, $AR, $RANLIB)) {
+    if (-not (Get-Command $tool -ErrorAction SilentlyContinue)) {
+        Write-Host "ERROR: cannot find '$tool'. Install gfortran (see INSTALL.md) or set FC/CC." -ForegroundColor Red
+        exit 1
+    }
+}
 
 Write-Host "==================================================="
 Write-Host " HOLE2 Windows Build (MinGW-w64 gfortran)"
@@ -96,6 +114,7 @@ $output = & $CC $CFLAGS -c hp_flush.c -o hp_flush.o 2>&1
 if ($LASTEXITCODE -ne 0) {
     Write-Host "  FAILED: hp_flush.c" -ForegroundColor Red
     if ($output) { Write-Host "    $output" -ForegroundColor Yellow }
+    $failCount++
 } else {
     Write-Host "  OK: hp_flush.c"
 }
@@ -111,7 +130,9 @@ foreach ($f in $FORTRAN_FILES) {
 if (Test-Path "hp_flush.o") { $objFiles += "hp_flush.o" }
 
 & $AR rcv $LIB_NAME $objFiles 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { $failCount++ }
 & $RANLIB $LIB_NAME 2>&1 | Out-Null
+if ($LASTEXITCODE -ne 0) { $failCount++ }
 Write-Host "  Created ${LIB_NAME} ($($objFiles.Count) objects)"
 
 # --- Step 6: Link executables ---
@@ -129,11 +150,10 @@ function Link-Program {
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  FAILED: ${Name}.exe" -ForegroundColor Red
         if ($output) { Write-Host "    $output" -ForegroundColor Yellow }
-        return $false
+        $script:failCount++
     } else {
         $size = (Get-Item $outPath).Length / 1MB
         Write-Host ("  OK: ${Name}.exe ({0:N1} MB)" -f $size)
-        return $true
     }
 }
 
@@ -160,10 +180,30 @@ foreach ($prog in @("bln2gnu", "make_post2gnu", "capost2gnu", "grd2gnu")) {
     if ($LASTEXITCODE -ne 0) {
         Write-Host "  FAILED: ${prog}.exe" -ForegroundColor Red
         if ($output) { Write-Host "    $output" -ForegroundColor Yellow }
+        $failCount++
     } else {
         $size = (Get-Item "$EXE_DIR\2dmap\${prog}.exe").Length / 1MB
         Write-Host ("  OK: ${prog}.exe ({0:N1} MB)" -f $size)
     }
+}
+
+if ($failCount -gt 0) {
+    Write-Host ""
+    Write-Host "Build FAILED: $failCount step(s) failed, see above." -ForegroundColor Red
+    exit 1
+}
+
+# --- Optional: install under $Prefix (same layout as 'make install-all') ---
+if ($Prefix) {
+    Write-Host ""
+    Write-Host "Installing in $Prefix ..."
+    $binDir = Join-Path $Prefix "bin"
+    $dataDir = Join-Path $Prefix "share\hole2"
+    New-Item -ItemType Directory -Force -Path $binDir, $dataDir | Out-Null
+    Copy-Item -Force "$EXE_DIR\*.exe", "$EXE_DIR\2dmap\*.exe" $binDir
+    Copy-Item -Recurse -Force "..\rad" $dataDir
+    Write-Host "  executables:  $binDir"
+    Write-Host "  radius files: $dataDir\rad"
 }
 
 Write-Host ""
