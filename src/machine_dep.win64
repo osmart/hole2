@@ -31,8 +31,11 @@ C
       SAVE
 C
 C this s/r updates a file to disk
-C it closes the file, opens it once more for append
-      CHARACTER*200		FNAME
+C Windows: FLUSH the unit instead of closing it and opening it
+C again for append (as done in machine_dep.g77). Both hand the
+C buffered records to the operating system, but on Windows a
+C close/open costs milliseconds and this s/r is called for every
+C record written to the sphpdb file.
       INTEGER			ISTR
       LOGICAL 			LEXIST
 
@@ -43,12 +46,7 @@ C check that unit exists
       INQUIRE( UNIT= ISTR, EXIST= LEXIST)
 
       IF (LEXIST) THEN
-C find out filename
-      	INQUIRE( UNIT= ISTR, NAME= FNAME)
-      	CLOSE(ISTR)
-C gfortran supports ACCESS='APPEND'
-      	OPEN( ISTR, FILE= FNAME, 
-     1        STATUS='OLD', ACCESS= 'APPEND')
+      	FLUSH(ISTR)
 
       ELSE
 C tell output stream
