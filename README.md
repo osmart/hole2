@@ -27,13 +27,10 @@ Pre-built binaries of (very) old versions of hole can be found at http://www.hol
 
 ### conda-forge packages
 
-* For **Linux**, the [hole2 conda-forge package](https://anaconda.org/conda-forge/hole2) is  available and can be installed with
+* For **Linux** (x86_64, arm64/aarch64,  ppc64le) and **macOS** (arm64, x86_64), the [hole2 conda-forge package](https://anaconda.org/conda-forge/hole2) is  available and can be installed with
   ```bash
   mamba install -c conda-forge hole2
   ```
-* For **macOS** with *Intel chips* (x86_64)  an _experimental_ conda-forge [hole2 package](https://anaconda.org/conda-forge/hole2) is also available. 
-
-  We currently do not have conda-forge packages for the newer **ARM64 (e.g., M1/M2) chips**, see issue [#27](https://github.com/osmart/hole2/issues/27), but you can compile `hole2` from source yourself as described under [Compiling from source on Linux or macOS](INSTALL.md#compiling-from-source-on-linux-or-macos) in [INSTALL.md](INSTALL.md).
 * For **Windows**, currently no packages are available (see issue [#28](https://github.com/osmart/hole2/issues/28)) and you need to compile `hole2` yourself, see [Compiling on Windows](INSTALL.md#compiling-from-source-on-windows) in [INSTALL.md](INSTALL.md).
 
 
