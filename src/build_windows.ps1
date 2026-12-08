@@ -122,7 +122,9 @@ function Link-Program {
     
     $outPath = "$OutputDir\${Name}.exe"
     if ($IsC) {
-        $output = & $CC $CFLAGS $LFLAGS sos_triangle.c -O2 -o $outPath -lm 2>&1
+        # sos_triangle recurses deeply on large surfaces; the default 1 MB
+        # Windows stack overflows before its own size check (Linux has 8 MB)
+        $output = & $CC $CFLAGS $LFLAGS sos_triangle.c -O2 "-Wl,--stack,67108864" -o $outPath -lm 2>&1
     } else {
         $output = & $FC $FFLAGS $LFLAGS $ObjFile $LIB_NAME -o $outPath 2>&1
     }
